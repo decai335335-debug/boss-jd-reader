@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boss直聘JD收集器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            width: 360px;
+            min-height: 400px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #00C9A7, #00B894);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        .stats {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .stats-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .stats-label {
+            color: #666;
+        }
+        
+        .stats-value {
+            color: #00C9A7;
+            font-weight: bold;
+        }
+        
+        .button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+        
+        .button-primary {
+            background: linear-gradient(135deg, #00C9A7, #00B894);
+            color: white;
+        }
+        
+        .button-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 201, 167, 0.3);
+        }
+        
+        .button-secondary {
+            background: white;
+            color: #00C9A7;
+            border: 2px solid #00C9A7;
+        }
+        
+        .button-secondary:hover {
+            background: #f0faf7;
+        }
+        
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .progress {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00C9A7, #00B894);
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+        
+        .jd-list {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .jd-item {
+            padding: 8px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 12px;
+        }
+        
+        .jd-item:last-child {
+            border-bottom: none;
+        }
+        
+        .jd-title {
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+        
+        .jd-company {
+            color: #999;
+            font-size: 11px;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            text-align: center;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📋 Boss直聘JD收集器</h1>
+        <p>自动收集所有打开的职位描述</p>
+    </div>
+    
+    <div class="content">
+        <div class="stats">
+            <div class="stats-item">
+                <span class="stats-label">检测到JD页面：</span>
+                <span class="stats-value" id="jdCount">0</span>
+            </div>
+        </div>
+        
+        <button class="button button-primary" id="scanBtn">
+            🔍 扫描当前所有标签页
+        </button>
+        
+        <button class="button button-secondary" id="unlockBtn">
+            🔓 解锁复制功能
+        </button>
+        
+        <button class="button button-secondary" id="debugBtn" style="font-size:12px;padding:8px;background:#fff3cd;color:#856404;border-color:#ffc107;">
+            🔧 调试：查看选择器匹配结果
+        </button>
+        
+        <button class="button button-primary" id="generateBtn" disabled>
+            📥 生成Markdown文件
+        </button>
+        
+        <div id="progressSection" class="progress hidden">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">正在处理...</div>
+        </div>
+        
+        <div id="jdList" class="jd-list hidden"></div>
+        
+        <div id="statusMessage" class="hidden"></div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Boss直聘JD收集器",
+  "version": "1.0",
+  "description": "读取所有打开的Boss直聘JD页面，整合生成Markdown文件",
+  "permissions": ["tabs", "activeTab", "scripting", "storage"],
+  "host_permissions": ["https://www.zhipin.com/*"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.zhipin.com/job_detail/*"],
+      "js": ["content.js"]
+    }
+  ]
+}
